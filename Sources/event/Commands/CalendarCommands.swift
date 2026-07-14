@@ -85,6 +85,12 @@ struct CalendarCommands: AsyncParsableCommand {
     @Option(name: .shortAndLong, help: "Event notes")
     var notes: String?
 
+    @Option(
+      name: .long,
+      help: "Minutes before start to trigger an alert (e.g. 120 = 2 hours before)"
+    )
+    var alarmMinutesBefore: Int?
+
     @Flag(help: "Output in JSON format")
     var json = false
 
@@ -97,7 +103,8 @@ struct CalendarCommands: AsyncParsableCommand {
           endDate: end,
           calendarName: calendar,
           location: location,
-          notes: notes
+          notes: notes,
+          alarmMinutesBefore: alarmMinutesBefore
         )
       #else
         let backend = try await BackendFactory.makeCalendarBackend()
@@ -148,6 +155,12 @@ struct CalendarCommands: AsyncParsableCommand {
     @Option(name: .shortAndLong, help: "New notes")
     var notes: String?
 
+    @Option(
+      name: .long,
+      help: "Minutes before start to trigger an alert (e.g. 120 = 2 hours before); replaces existing alarms"
+    )
+    var alarmMinutesBefore: Int?
+
     @Flag(help: "Output in JSON format")
     var json = false
 
@@ -160,7 +173,8 @@ struct CalendarCommands: AsyncParsableCommand {
           startDate: start,
           endDate: end,
           location: location,
-          notes: notes
+          notes: notes,
+          alarmMinutesBefore: alarmMinutesBefore
         )
       #else
         let backend = try await BackendFactory.makeCalendarBackend()

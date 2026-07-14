@@ -54,7 +54,8 @@
       calendarName: String? = nil,
       location: String? = nil,
       notes: String? = nil,
-      url: String? = nil
+      url: String? = nil,
+      alarmMinutesBefore: Int? = nil
     ) async throws -> CalendarEvent {
       try await permissionService.ensureCalendarAccess()
 
@@ -85,6 +86,11 @@
         ekEvent.url = validURL
       }
 
+      // Add a relative alarm (minutes before start) when requested
+      if let alarmMinutesBefore = alarmMinutesBefore {
+        ekEvent.addAlarm(EKAlarm(relativeOffset: -Double(alarmMinutesBefore) * 60))
+      }
+
       // Set calendar
       if let calendarName = calendarName {
         let calendars = eventStore.calendars(for: .event).filter { $0.title == calendarName }
@@ -108,7 +114,8 @@
       endDate: String? = nil,
       location: String? = nil,
       notes: String? = nil,
-      url: String? = nil
+      url: String? = nil,
+      alarmMinutesBefore: Int? = nil
     ) async throws -> CalendarEvent {
       try await permissionService.ensureCalendarAccess()
 
@@ -144,6 +151,12 @@
 
       if let urlString = url, let validURL = URL(string: urlString) {
         ekEvent.url = validURL
+      }
+
+      // Replace existing alarms with a single relative alarm when requested
+      if let alarmMinutesBefore = alarmMinutesBefore {
+        ekEvent.alarms?.forEach { ekEvent.removeAlarm($0) }
+        ekEvent.addAlarm(EKAlarm(relativeOffset: -Double(alarmMinutesBefore) * 60))
       }
 
       try DateValidator.validateDateRange(start: ekEvent.startDate, end: ekEvent.endDate)

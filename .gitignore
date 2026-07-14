@@ -271,3 +271,6 @@ bin/EventKitCLI
 
 # Test scripts
 test.swift
+
+# Arch-specific SwiftPM build dirs (universal build)
+.build-*/
